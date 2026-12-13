@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЛОК СТОК — Новогодний выпуск</title>
+<style>
+:root {--bg:#0b0e14;--card:#151a24;--border:#283142;--accent:#f59e0b;--accent-hover:#d97706;--text:#f3f4f6;--muted:#9ca3af;--win:#10b981;--danger:#ef4444;--silver:#cbd5e1;--bronze:#d97706;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+body{background:radial-gradient(circle at top,#131b2e 0%,var(--bg) 65%);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:44px 16px 24px;overflow-x:hidden;}
+.garland{position:fixed;top:0;left:0;width:100%;height:34px;pointer-events:none;z-index:999;display:flex;justify-content:space-around;border-top:2px solid #1f2937;}
+.bulb{width:12px;height:18px;border-radius:50% 50% 50% 50%/35% 35% 65% 65%;margin-top:2px;position:relative;animation:glow 1.5s infinite alternate;}
+.bulb::before{content:'';position:absolute;top:-4px;left:3px;width:6px;height:5px;background:#374151;border-radius:2px;}
+.bulb:nth-child(4n+1){background:#ef4444;box-shadow:0 2px 14px #ef4444;animation-delay:0s;}
+.bulb:nth-child(4n+2){background:#f59e0b;box-shadow:0 2px 14px #f59e0b;animation-delay:.4s;}
+.bulb:nth-child(4n+3){background:#10b981;box-shadow:0 2px 14px #10b981;animation-delay:.8s;}
+.bulb:nth-child(4n+4){background:#3b82f6;box-shadow:0 2px 14px #3b82f6;animation-delay:1.2s;}
+@keyframes glow{0%{opacity:.35;transform:scale(.92);}100%{opacity:1;transform:scale(1.08);}}
+#snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:998;}
+header{width:100%;max-width:1100px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:18px;position:relative;z-index:2;}
+.logo-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px;color:var(--accent);text-transform:uppercase;}
+.role-tag,.round-tag{font-size:11px;font-weight:800;text-transform:uppercase;padding:4px 8px;border-radius:6px;}
+.role-tag{background:rgba(245,158,11,.15);color:var(--accent);border:1px solid rgba(245,158,11,.35);}
+.round-tag{background:rgba(16,185,129,.15);color:var(--win);border:1px solid rgba(16,185,129,.35);}
+.controls-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+button{background:var(--card);color:var(--text);border:1px solid var(--border);padding:9px 13px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;touch-action:manipulation;}
+button:hover,button:active{border-color:var(--accent);}
+button.primary{background:var(--accent);color:#000;border:none;}
+button.primary:hover{background:var(--accent-hover);}
+button.win-btn{background:var(--win);color:#000;border:none;}
+button:disabled{opacity:.4;cursor:not-allowed;}
+.sync-bar{width:100%;max-width:1100px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:13px;position:relative;z-index:2;}
+.status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:6px;}
+.status-dot.online{background:var(--win);box-shadow:0 0 8px var(--win);}
+.status-dot.err{background:var(--danger);}
+.room-code-box{font-family:monospace;font-size:16px;font-weight:800;color:var(--accent);background:var(--bg);padding:4px 10px;border-radius:6px;border:1px solid var(--border);letter-spacing:1px;}
+.main-container{width:100%;max-width:1100px;display:grid;grid-template-columns:1.75fr 1.25fr;gap:18px;position:relative;z-index:2;}
+.main-container.player-mode{grid-template-columns:1.8fr 1fr;max-width:1050px;}
+@media(max-width:850px){.main-container,.main-container.player-mode{grid-template-columns:1fr;}}
+.board,.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;}
+.board{display:flex;flex-direction:column;gap:16px;}
+.round-badge{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:13px;text-transform:uppercase;}
+.points-pill{background:rgba(245,158,11,.15);color:var(--accent);border:1px solid rgba(245,158,11,.4);padding:4px 10px;border-radius:999px;font-weight:800;font-size:12px;}
+.question-box{font-size:21px;font-weight:700;line-height:1.45;padding:18px;background:rgba(255,255,255,.03);border-left:4px solid var(--accent);border-radius:8px;}
+.hint-box{padding:14px 16px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:8px;font-size:16px;line-height:1.4;display:none;animation:fadeIn .35s ease;}
+.hint-box.visible{display:block;}
+.hint-title{font-size:12px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px;}
+.answer-reveal{padding:16px;background:rgba(16,185,129,.15);border:2px solid var(--win);border-radius:12px;text-align:center;display:none;}
+.answer-reveal.visible{display:block;animation:fadeIn .35s ease;}
+.answer-number{font-size:46px;font-weight:900;color:var(--win);}
+.stage-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px;}
+.stage-buttons button{flex:1 1 auto;}
+.sidebar{display:flex;flex-direction:column;gap:18px;}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.panel h3{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+.player-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;}
+.player-card.correct{border-color:var(--win);background:rgba(16,185,129,.1);}
+.player-card.wrong{border-color:var(--danger);background:rgba(239,68,68,.08);}
+.player-top,.player-bottom{display:flex;gap:6px;align-items:center;}
+.player-name{flex:1;background:transparent;border:1px solid transparent;color:var(--text);padding:4px 6px;border-radius:6px;font-size:15px;font-weight:700;}
+.player-name:focus{border-color:var(--border);background:var(--card);outline:none;}
+.score-badge{background:rgba(255,255,255,.07);padding:4px 10px;border-radius:8px;font-size:14px;font-weight:800;color:var(--accent);}
+.del-player-btn{background:transparent;border:none;color:var(--muted);padding:2px 6px;font-size:16px;}
+.player-guess{width:84px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px 8px;border-radius:6px;font-size:14px;}
+.player-stage{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:7px 6px;border-radius:6px;font-size:12px;}
+.round-result{font-size:13px;font-weight:800;min-width:48px;text-align:right;}
+.round-result.plus{color:var(--win);}
+.round-result.zero{color:var(--danger);}
+.scoreboard-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;font-weight:700;}
+.scoreboard-row.top1{border-color:var(--accent);background:rgba(245,158,11,.1);}
+.sb-left{display:flex;align-items:center;gap:10px;}
+.sb-rank{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);}
+.scoreboard-row.top1 .sb-rank{background:var(--accent);color:#000;}
+.sb-score{color:var(--accent);font-size:16px;font-weight:900;}
+.sb-delta{font-size:12px;margin-left:6px;padding:2px 6px;border-radius:6px;}
+.sb-delta.plus{background:rgba(16,185,129,.2);color:var(--win);}
+.sb-delta.zero{background:rgba(239,68,68,.15);color:var(--danger);}
+.overlay-screen{width:100%;max-width:860px;background:var(--card);border:2px solid var(--accent);border-radius:20px;padding:28px 20px;text-align:center;display:none;flex-direction:column;gap:20px;animation:fadeIn .45s ease;position:relative;z-index:2;}
+.overlay-screen.visible{display:flex;}
+.screen-title{font-size:28px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);}
+.halftime-actions{display:flex;flex-direction:column;gap:10px;max-width:460px;width:100%;margin:6px auto 0;}
+.halftime-actions button{padding:13px 16px;font-size:14px;}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin-top:8px;flex-wrap:wrap;}
+.podium-place{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:170px;flex:1;max-width:240px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.podium-place.place-1{border:2px solid var(--accent);background:linear-gradient(180deg,rgba(245,158,11,.2) 0%,var(--bg) 100%);padding-top:26px;padding-bottom:24px;order:2;}
+.podium-place.place-2{border-color:var(--silver);order:1;}
+.podium-place.place-3{border-color:var(--bronze);order:3;}
+@media(max-width:600px){.podium-place.place-1{order:1;max-width:100%;width:100%;}.podium-place.place-2{order:2;}.podium-place.place-3{order:3;}}
+.medal{font-size:34px;}
+.podium-name{font-size:20px;font-weight:800;}
+.podium-score{font-size:26px;font-weight:900;color:var(--accent);}
+.list-centered{display:flex;flex-direction:column;gap:8px;max-width:520px;width:100%;margin:0 auto;}
+.join-box{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:14px;margin-top:20px;position:relative;z-index:2;}
+.join-box input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:8px;font-size:18px;text-align:center;text-transform:uppercase;letter-spacing:2px;font-weight:800;}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);justify-content:center;align-items:center;padding:16px;z-index:1000;}
+.modal.open{display:flex;}
+.modal-content{background:var(--card);border:1px solid var(--border);padding:20px;border-radius:16px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:12px;}
+.modal-content input,.modal-content textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:15px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:4px;}
+.hidden{display:none!important;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div class="garland" id="garlandBar"></div>
+<canvas id="snowCanvas"></canvas>
+
+<header>
+    <div class="logo-wrap">
+        <div class="logo">🎄 ЛОК СТОК</div>
+        <span class="role-tag" id="roleBadge">Табло игроков</span>
+        <span class="round-tag" id="roundBadge">Раунд 1 из 2</span>
+    </div>
+    <div class="controls-top" id="hostTopControls">
+        <button onclick="openModal()">+ Вопрос</button>
+        <button onclick="prevQuestion()" id="btnPrev">← Назад</button>
+        <button onclick="nextQuestion()" id="btnNext">Далее →</button>
+        <button class="primary" onclick="openFinalScreen()" id="btnWinners">🏆 Финал</button>
+    </div>
+</header>
+
+<div class="sync-bar">
+    <div><span class="status-dot" id="statusDot"></span><span id="statusText">Подготовка канала связи...</span></div>
+    <div id="hostRoomControls" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>Код: <span class="room-code-box" id="roomCodeDisplay">----</span></span>
+        <button onclick="copyPlayerLink()" id="btnCopyLink" class="primary">🔗 Ссылка для игроков</button>
+    </div>
+</div>
+
+<div class="join-box hidden" id="joinBox">
+    <h2>Подключение к игре</h2>
+    <p style="color:var(--muted);font-size:14px;">Введите 5-значный код комнаты с экрана ведущего</p>
+    <input type="text" id="manualRoomInput" maxlength="6" placeholder="КОД">
+    <button class="primary" onclick="connectManualRoom()" style="padding:12px;font-size:16px;">Войти в игру</button>
+    <div style="margin-top:8px;border-top:1px solid var(--border);padding-top:12px;">
+        <a href="?host=1" style="color:var(--accent);font-size:13px;text-decoration:none;">Я ведущий — открыть пульт управления →</a>
+    </div>
+</div>
+
+<div class="overlay-screen" id="halftimeScreen">
+    <div class="screen-title">❄️ Итоги 1-го раунда (8 вопросов) ❄️</div>
+    <p style="color:var(--muted);font-size:14px;">Промежуточная таблица баллов участников</p>
+    <div class="list-centered" id="halftimeList"></div>
+    <div class="halftime-actions hidden" id="hostHalftimeActions">
+        <button class="win-btn" onclick="continueRound2()">▶ Продолжить 2-й раунд с этими баллами (ещё 8 вопросов)</button>
+        <button class="primary" onclick="startFreshRound2()">🔄 Начать заново со 2-й половиной вопросов (сбросить баллы)</button>
+        <button onclick="openFinalScreen()">🏆 Завершить игру и показать пьедестал 3 мест</button>
+    </div>
+</div>
+
+<div class="overlay-screen" id="winnersScreen">
+    <div class="screen-title">🏆 Финал игры — Пьедестал победителей 🏆</div>
+    <div class="podium" id="podiumContainer"></div>
+    <div class="list-centered" id="otherPlacesContainer"></div>
+    <div id="hostWinnersFooter" class="hidden" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="backToGameFromFinal()">← Вернуться к вопросам</button>
+        <button class="primary" onclick="restartWholeGame()">🔄 Начать всю игру заново</button>
+    </div>
+</div>
+
+<div class="main-container" id="gameContainer">
+    <div class="board">
+        <div class="round-badge">
+            <span id="qCounter">Вопрос 1 из 8</span>
+            <span class="points-pill" id="stageLabel">Без подсказок: 4 балла</span>
+        </div>
+        <div class="question-box" id="questionText">Ожидание данных от ведущего...</div>
+        <div class="hint-box" id="hint1Box"><div class="hint-title">Первая подсказка (Цена ответа: 2 балла)</div><div id="hint1Text"></div></div>
+        <div class="hint-box" id="hint2Box"><div class="hint-title">Вторая подсказка (Цена ответа: 1 балл)</div><div id="hint2Text"></div></div>
+        <div class="answer-reveal" id="answerBox"><div style="font-size:13px;text-transform:uppercase;letter-spacing:1px;">Правильный ответ</div><div class="answer-number" id="answerNumber"></div></div>
+        <div class="stage-buttons" id="hostStageButtons">
+            <button class="primary" id="btnHint1" onclick="showHint(1)">1-я подсказка (2 б.)</button>
+            <button class="primary" id="btnHint2" onclick="showHint(2)" disabled>2-я подсказка (1 б.)</button>
+            <button class="win-btn" id="btnShowdown" onclick="checkAnswers()">Проверить и начислить</button>
+        </div>
+    </div>
+    <div class="sidebar">
+        <div class="panel" id="hostPlayersPanel">
+            <div class="panel-header"><h3>Игроки и ответы</h3><button onclick="resetAllScores()" style="padding:4px 10px;font-size:12px;">Сброс счёта</button></div>
+            <div id="playersList"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+                <button onclick="addPlayer()" style="width:100%;font-size:13px;">+ Игрок</button>
+                <button onclick="clearRoundInputs()" style="width:100%;font-size:13px;">Очистить раунд</button>
+            </div>
+        </div>
+        <div class="panel hidden" id="playerScoreboardPanel">
+            <div class="panel-header"><h3>Текущие баллы</h3></div>
+            <div id="playerScoreboardList"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <h3>Новый вопрос (добавится онлайн)</h3>
+        <textarea id="newQ" rows="2" placeholder="Текст основного вопроса..."></textarea>
+        <textarea id="newH1" rows="2" placeholder="Первая подсказка..."></textarea>
+        <textarea id="newH2" rows="2" placeholder="Вторая подсказка..."></textarea>
+        <input type="number" step="any" id="newAns" placeholder="Правильный числовой ответ">
+        <div class="modal-actions">
+            <button onclick="closeModal()">Отмена</button>
+            <button class="primary" onclick="saveQuestion()">Сохранить и показать</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function initFestive(){
+    const g=document.getElementById('garlandBar');
+    const cnt=Math.max(18,Math.floor(window.innerWidth/38));
+    for(let i=0;i<cnt;i++){const b=document.createElement('div');b.className='bulb';g.appendChild(b);}
+    const c=document.getElementById('snowCanvas'),ctx=c.getContext('2d');
+    let w=c.width=window.innerWidth,h=c.height=window.innerHeight;
+    window.addEventListener('resize',()=>{w=c.width=window.innerWidth;h=c.height=window.innerHeight;});
+    const flakes=Array.from({length:55},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.5+1,d:Math.random()*0.9+0.3,s:Math.random()*0.6-0.3}));
+    function drawSnow(){
+        ctx.clearRect(0,0,w,h);
+        ctx.fillStyle='rgba(255,255,255,0.65)';
+        ctx.beginPath();
+        for(const f of flakes){
+            ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+            f.y+=f.d;f.x+=f.s;
+            if(f.y>h){f.y=-5;f.x=Math.random()*w;}
+            if(f.x>w)f.x=0;if(f.x<0)f.x=w;
+        }
+        ctx.fill();
+        requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+})();
+
+const urlParams=new URLSearchParams(window.location.search);
+const isHost=urlParams.get('host')==='1';
+const roomFromUrl=(urlParams.get('room')||'').toUpperCase().trim();
+const STORAGE_KEY_Q='lockstock_questions_v6',STORAGE_KEY_P='lockstock_players_v6',STORAGE_KEY_ROOM='lockstock_room_id_v6';
+const RELAY_BASE='https://ntfy.sh';
+const defaultQuestions=[{"q": "С какого этажа Джон Макклейн сбросил Ганса Грубера в первой части «Крепкого орешка»?", "h1": "Именно столько фигур стоит на шахматной доске в начале партии.", "h2": "Редкий хоккеист может похвастаться таким полным комплектом зубов.", "a": 32}, {"q": "Сколько пуль получил легендарный хип-хоп-исполнитель Тупак Шакур во время покушения в Лас-Вегасе 7 сентября 1996 года?", "h1": "Во многих зданиях Китая, Японии и Кореи из-за суеверий полностью пропущены этажи с этой цифрой.", "h2": "Это число равно количеству пингвинов-шпионов в мультфильме «Пингвины Мадагаскара».", "a": 4}, {"q": "Сколько раз в песне Валерия Меладзе «Девушкам из высшего общества» звучит фраза «девушкам из высшего общества»?", "h1": "В шахматах существует столько разных видов фигур.", "h2": "Джеймс Бонд служил в британской разведке, в названии которой есть эта цифра (МИ-...).", "a": 6}, {"q": "Сколько людей погибло в первой части легендарной серии боевиков «Рэмбо» («Первая кровь»)?", "h1": "Известно, что во всех четырёх частях «Рэмбо» в общей сложности убиты 438 человек, но первая часть — исключение.", "h2": "Если к этому числу прибавить единицу, получится название французской комедии с Омаром Си и Франсуа Клюзе («...+1»).", "a": 1}, {"q": "Сколько всего животных провёз синий трактор в оригинальной детской песне «По полям, по полям синий трактор едет к нам»?", "h1": "Именно столько месяцев в одном календарном году, а также столько полнометражных мультфильмов в основной франшизе о «Трёх богатырях».", "h2": "Именно столько цветов располагается на традиционном цветовом круге Иттена.", "a": 12}, {"q": "Сколько килограммов настоящего мяса ушло на создание знаменитого платья для Леди Гаги в 2010 году?", "h1": "Какими по счёту были летние Олимпийские игры в Москве в 1980 году?", "h2": "Это число соответствует дате самого продолжительного дня в году в июне.", "a": 22}, {"q": "Сколько всего фильмов в основной киносаге о Гарри Поттере?", "h1": "В американском бильярде («восьмёрке») чёрный шар имеет именно такой порядковый номер.", "h2": "Именно столько было «омерзительных» персонажей в вестерне Квентина Тарантино.", "a": 8}, {"q": "Сколько дней провела в застрявшем лифте киприотка Кивели Пападжон, установив уникальный рекорд?", "h1": "Именно столько граммов чистого золота содержится в золотой олимпийской медали.", "h2": "Именно столько голов забила «Барселона» в легендарном ответном матче против ПСЖ в 2017 году.", "a": 6}, {"q": "Сколько фильмов снял известный режиссёр Андрей Тарковский за свою карьеру?", "h1": "Сколько основных единиц измерения в системе СИ описывают природные явления (длина, масса, время, электрический ток, температура, количество вещества и световой поток)?", "h2": "Сколько нот в одной октаве в западной музыкальной системе?", "a": 7}, {"q": "Сколько раз актриса Мерил Стрип выигрывала премию «Оскар»?", "h1": "Какое количество измерений в пространстве, которое мы воспринимаем?", "h2": "Сколько основных цветовых компонент в модели RGB, используемой для отображения цвета на экранах?", "a": 3}, {"q": "Сколько деревянных блоков используется в классической настольной игре «Дженга»?", "h1": "Презерватив стандартного размера имеет ровно такую ширину в миллиметрах.", "h2": "Правильный ответ соответствует общему числу цветных квадратов (ячеек) на всех гранях классического кубика Рубика.", "a": 54}, {"q": "Сколько главных героев в классическом мультсериале «Смешарики»?", "h1": "Столько кругов Ада прошёл Данте в «Божественной комедии».", "h2": "Столько планет в Солнечной системе, если учитывать Плутон.", "a": 9}, {"q": "Сколько лет герой Кристофера Уокена хранил часы в своей заднице в фильме «Криминальное чтиво»?", "h1": "На лицевой стороне этой долларовой купюры изображён один из отцов-основателей США Томас Джефферсон.", "h2": "В названии популярного американского комедийного ситкома с Чарли Шином есть эта цифра («... с половиной человека»).", "a": 2}, {"q": "Сколько подсолнухов изображено на знаменитой картине Винсента Ван Гога «Подсолнухи»?", "h1": "Согласно дипломатическим нормам, именно столько минут допустимо для опоздания, и ровно столько серий в сериале «Бригада».", "h2": "Старая пиратская песенка гласит, что именно столько человек приходится на сундук мертвеца.", "a": 15}, {"q": "Сколько советских и российских картин получили премию «Оскар» в номинации «Лучший фильм на иностранном языке»?", "h1": "Сколько полнометражных частей франшизы «История игрушек» вышло на данный момент?", "h2": "Принято считать, что всадников апокалипсиса именно столько.", "a": 4}, {"q": "Каким по счёту родился в семье актёр театра и кино Антон Лапенко?", "h1": "Именно столько раз сборная СССР по хоккею становилась чемпионом мира подряд.", "h2": "Под этим номером в сборной играл легендарный нападающий Роналдо.", "a": 9}];
+
+let questions=[],players=[],currentIndex=0,hint1Visible=false,hint2Visible=false,answerVisible=false,currentStagePoints=4,roundEvaluated=false;
+let screenMode='game'; // 'game' | 'halftime' | 'final'
+let round2SingleMode=false; // true если после 1-го раунда начали заново со 2-й половины
+let lastDeltas={},roomCode='',stateVersion=0;
+
+function generateRoomCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+function setStatus(st,txt){const d=document.getElementById('statusDot');d.className='status-dot'+(st==='online'?' online':st==='err'?' err':'');document.getElementById('statusText').textContent=txt;}
+function getTopicName(code){return 'lockstock_game_room_'+code.toLowerCase();}
+function getHalfIndex(){return Math.floor(questions.length/2)||8;}
+
+function getRoundMeta(){
+    const half=getHalfIndex();
+    if(round2SingleMode){
+        return {badge:'Новая игра (2-й пакет)',num:currentIndex-half+1,total:questions.length-half};
+    }
+    if(currentIndex<half){
+        return {badge:'Раунд 1 из 2',num:currentIndex+1,total:half};
+    }
+    return {badge:'Раунд 2 из 2',num:currentIndex-half+1,total:questions.length-half};
+}
+
+function initHostMode(){
+    document.getElementById('roleBadge').textContent='Пульт ведущего';
+    document.getElementById('hostRoomControls').classList.remove('hidden');
+    document.getElementById('hostHalftimeActions').classList.remove('hidden');
+    document.getElementById('hostWinnersFooter').classList.remove('hidden');
+    try{const sq=localStorage.getItem(STORAGE_KEY_Q);questions=sq?JSON.parse(sq):[...defaultQuestions];}catch(e){questions=[...defaultQuestions];}
+    try{const sp=localStorage.getItem(STORAGE_KEY_P);players=sp?JSON.parse(sp):[{name:"Игрок 1",score:0},{name:"Игрок 2",score:0},{name:"Игрок 3",score:0},{name:"Игрок 4",score:0}];}catch(e){players=[{name:"Игрок 1",score:0},{name:"Игрок 2",score:0},{name:"Игрок 3",score:0},{name:"Игрок 4",score:0}];}
+    roomCode=localStorage.getItem(STORAGE_KEY_ROOM)||generateRoomCode();
+    localStorage.setItem(STORAGE_KEY_ROOM,roomCode);
+    document.getElementById('roomCodeDisplay').textContent=roomCode;
+    renderPlayersHost(false);
+    renderQuestionHost();
+    listenForSyncRequests();
+    setInterval(()=>broadcastState(true),6000);
+}
+
+function getPublicState(){
+    stateVersion++;
+    const item=questions[currentIndex]||{q:'',h1:'',h2:'',a:''};
+    const meta=getRoundMeta();
+    return {
+        type:'SYNC_STATE',ver:stateVersion,
+        roundBadge:meta.badge,qIndex:meta.num,qTotal:meta.total,
+        question:item.q,hint1:hint1Visible?item.h1:null,hint2:hint2Visible?item.h2:null,answer:answerVisible?item.a:null,
+        stagePoints:currentStagePoints,roundEvaluated:roundEvaluated,
+        screenMode:screenMode,players:players,lastDeltas:lastDeltas
+    };
+}
+
+async function broadcastState(silent=false){
+    const payload=getPublicState(),topic=getTopicName(roomCode);
+    try{
+        const r=await fetch(`${RELAY_BASE}/${topic}`,{method:'POST',body:JSON.stringify(payload)});
+        if(r.ok)setStatus('online',`Комната ${roomCode} в эфире • Синхронизировано`);
+        else if(!silent)setStatus('err','Ошибка отправки ('+r.status+')');
+    }catch(e){if(!silent)setStatus('err','Нет доступа к интернету');}
+}
+
+async function listenForSyncRequests(){
+    const topic=getTopicName(roomCode);
+    try{
+        const res=await fetch(`${RELAY_BASE}/${topic}/json`);
+        const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
+        while(true){
+            const{value,done}=await reader.read();if(done)break;
+            buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+            for(const line of lines){
+                if(!line.trim())continue;
+                try{const m=JSON.parse(line);if(m.message){const inner=JSON.parse(m.message);if(inner.type==='REQUEST_STATE')broadcastState(true);}}catch(e){}
+            }
+        }
+    }catch(e){setTimeout(listenForSyncRequests,4000);}
+}
+
+function copyPlayerLink(){
+    const baseUrl=window.location.href.split('?')[0];
+    const isWeb=baseUrl.startsWith('http://')||baseUrl.startsWith('https://');
+    const txt=isWeb?`${baseUrl}?room=${roomCode}`:roomCode;
+    navigator.clipboard.writeText(txt).then(()=>{
+        const b=document.getElementById('btnCopyLink'),old=b.textContent;
+        b.textContent=isWeb?'✅ Ссылка скопирована!':`✅ Код ${roomCode} скопирован!`;
+        setTimeout(()=>b.textContent=old,2200);
+    }).catch(()=>prompt(isWeb?'Ссылка для игроков:':'Код комнаты:',txt));
+}
+
+function savePlayersState(){try{localStorage.setItem(STORAGE_KEY_P,JSON.stringify(players));}catch(e){}}
+
+function renderPlayersHost(keep=false){
+    const prev=[];
+    if(keep)document.querySelectorAll('.player-card').forEach(c=>prev.push({guess:c.querySelector('.player-guess').value,pts:c.querySelector('.player-stage').value,locked:c.dataset.locked==='true'}));
+    const list=document.getElementById('playersList');list.innerHTML='';
+    players.forEach((p,idx)=>{
+        const card=document.createElement('div');card.className='player-card';card.dataset.index=idx;
+        const sv=prev[idx]||{guess:'',pts:String(currentStagePoints),locked:false};
+        if(sv.locked)card.dataset.locked='true';
+        card.innerHTML=`<div class="player-top"><input type="text" class="player-name" value="${p.name}" onchange="updatePlayerName(${idx},this.value)"><span class="score-badge" id="score-${idx}">${p.score} б.</span><button class="del-player-btn" onclick="removePlayer(${idx})">✕</button></div><div class="player-bottom"><input type="number" step="any" class="player-guess" placeholder="Ответ" value="${sv.guess}" oninput="onGuessInput(this)"><select class="player-stage" onchange="onStageManualChange(this)"><option value="4" ${sv.pts=='4'?'selected':''}>Без подсказок (4 б.)</option><option value="2" ${sv.pts=='2'?'selected':''}>1 подсказка (2 б.)</option><option value="1" ${sv.pts=='1'?'selected':''}>2 подсказки (1 б.)</option></select><span class="round-result" id="res-${idx}"></span></div>`;
+        list.appendChild(card);
+    });
+}
+
+function onGuessInput(inp){const c=inp.closest('.player-card'),s=c.querySelector('.player-stage');if(inp.value.trim()!==''){if(c.dataset.locked!=='true'){s.value=String(currentStagePoints);c.dataset.locked='true';}}else{c.dataset.locked='false';s.value=String(currentStagePoints);}}
+function onStageManualChange(s){s.closest('.player-card').dataset.locked='true';}
+function syncUnansweredStages(){document.querySelectorAll('.player-card').forEach(c=>{if(c.querySelector('.player-guess').value.trim()===''&&c.dataset.locked!=='true')c.querySelector('.player-stage').value=String(currentStagePoints);});}
+function updatePlayerName(i,v){players[i].name=v.trim()||`Игрок ${i+1}`;savePlayersState();broadcastState();}
+function addPlayer(){players.push({name:`Игрок ${players.length+1}`,score:0});savePlayersState();renderPlayersHost(true);broadcastState();}
+function removePlayer(i){if(players.length<=1)return;players.splice(i,1);savePlayersState();renderPlayersHost(false);broadcastState();}
+function resetAllScores(){if(!confirm("Обнулить общий счёт всех игроков?"))return;players.forEach(p=>p.score=0);lastDeltas={};savePlayersState();renderPlayersHost(true);broadcastState();}
+
+function clearRoundInputs(){
+    roundEvaluated=false;lastDeltas={};document.getElementById('btnShowdown').disabled=false;
+    document.querySelectorAll('.player-card').forEach((c,i)=>{
+        c.classList.remove('correct','wrong');c.dataset.locked='false';
+        const inp=c.querySelector('.player-guess');inp.value='';inp.disabled=false;
+        const sel=c.querySelector('.player-stage');sel.value=String(currentStagePoints);sel.disabled=false;
+        const r=document.getElementById(`res-${i}`);if(r){r.textContent='';r.className='round-result';}
+    });
+    broadcastState();
+}
+
+function renderQuestionHost(){
+    const item=questions[currentIndex],meta=getRoundMeta(),half=getHalfIndex();
+    currentStagePoints=4;hint1Visible=false;hint2Visible=false;answerVisible=false;roundEvaluated=false;lastDeltas={};
+    document.getElementById('roundBadge').textContent=meta.badge;
+    document.getElementById('qCounter').textContent=`Вопрос ${meta.num} из ${meta.total}`;
+    document.getElementById('stageLabel').textContent="Без подсказок: 4 балла";
+    document.getElementById('questionText').textContent=item.q;
+    document.getElementById('hint1Text').textContent=item.h1;
+    document.getElementById('hint2Text').textContent=item.h2;
+    document.getElementById('answerNumber').textContent=item.a;
+    document.getElementById('hint1Box').classList.remove('visible');
+    document.getElementById('hint2Box').classList.remove('visible');
+    document.getElementById('answerBox').classList.remove('visible');
+    document.getElementById('btnHint1').disabled=false;
+    document.getElementById('btnHint2').disabled=true;
+    document.getElementById('btnShowdown').disabled=false;
+    const minIdx=round2SingleMode?half:0;
+    document.getElementById('btnPrev').disabled=currentIndex<=minIdx;
+    const btnNext=document.getElementById('btnNext');
+    if(currentIndex===half-1)btnNext.textContent='Итоги 1 раунда →';
+    else if(currentIndex===questions.length-1)btnNext.textContent='К пьедесталу 🏆';
+    else btnNext.textContent='Далее →';
+    clearRoundInputs();
+}
+
+function showHint(n){
+    if(n===1){hint1Visible=true;document.getElementById('hint1Box').classList.add('visible');document.getElementById('btnHint1').disabled=true;document.getElementById('btnHint2').disabled=false;currentStagePoints=2;document.getElementById('stageLabel').textContent="После 1-й подсказки: 2 балла";syncUnansweredStages();}
+    else if(n===2){hint2Visible=true;document.getElementById('hint2Box').classList.add('visible');document.getElementById('btnHint2').disabled=true;currentStagePoints=1;document.getElementById('stageLabel').textContent="После 2-й подсказки: 1 балл";syncUnansweredStages();}
+    broadcastState();
+}
+
+function checkAnswers(){
+    if(roundEvaluated)return;
+    const correct=questions[currentIndex].a;answerVisible=true;lastDeltas={};
+    document.getElementById('answerBox').classList.add('visible');
+    document.getElementById('btnHint1').disabled=true;document.getElementById('btnHint2').disabled=true;document.getElementById('btnShowdown').disabled=true;
+    document.getElementById('stageLabel').textContent="Раунд завершён";
+    document.querySelectorAll('.player-card').forEach((c,i)=>{
+        const inp=c.querySelector('.player-guess'),sel=c.querySelector('.player-stage'),res=document.getElementById(`res-${i}`),vs=inp.value.trim();
+        inp.disabled=true;sel.disabled=true;
+        if(vs===''){res.textContent="0 б.";res.className="round-result";lastDeltas[i]=0;return;}
+        const val=parseFloat(vs),pts=parseInt(sel.value,10);
+        if(!isNaN(val)&&val===correct){c.classList.add('correct');players[i].score+=pts;document.getElementById(`score-${i}`).textContent=`${players[i].score} б.`;res.textContent=`+${pts} б.`;res.className="round-result plus";lastDeltas[i]=pts;}
+        else{c.classList.add('wrong');res.textContent="0 б.";res.className="round-result zero";lastDeltas[i]=0;}
+    });
+    roundEvaluated=true;savePlayersState();broadcastState();
+}
+
+function nextQuestion(){
+    const half=getHalfIndex();
+    if(currentIndex===half-1){
+        screenMode='halftime';
+        updateScreenVisibility(players);
+        broadcastState();
+        return;
+    }
+    if(currentIndex===questions.length-1){
+        openFinalScreen();
+        return;
+    }
+    if(screenMode!=='game'){screenMode='game';updateScreenVisibility(players);}
+    currentIndex++;
+    renderQuestionHost();
+}
+
+function prevQuestion(){
+    const half=getHalfIndex(),minIdx=round2SingleMode?half:0;
+    if(currentIndex>minIdx){
+        if(screenMode!=='game'){screenMode='game';updateScreenVisibility(players);}
+        currentIndex--;
+        renderQuestionHost();
+    }
+}
+
+function continueRound2(){
+    round2SingleMode=false;
+    screenMode='game';
+    currentIndex=getHalfIndex();
+    updateScreenVisibility(players);
+    renderQuestionHost();
+}
+
+function startFreshRound2(){
+    players.forEach(p=>p.score=0);
+    lastDeltas={};
+    savePlayersState();
+    renderPlayersHost(false);
+    round2SingleMode=true;
+    screenMode='game';
+    currentIndex=getHalfIndex();
+    updateScreenVisibility(players);
+    renderQuestionHost();
+}
+
+function openFinalScreen(){
+    screenMode='final';
+    updateScreenVisibility(players);
+    broadcastState();
+}
+
+function backToGameFromFinal(){
+    screenMode='game';
+    updateScreenVisibility(players);
+    broadcastState();
+}
+
+function restartWholeGame(){
+    if(!confirm("Сбросить все баллы и начать с 1-го вопроса 1-го раунда?"))return;
+    players.forEach(p=>p.score=0);
+    lastDeltas={};
+    savePlayersState();
+    renderPlayersHost(false);
+    round2SingleMode=false;
+    screenMode='game';
+    currentIndex=0;
+    updateScreenVisibility(players);
+    renderQuestionHost();
+}
+
+function openModal(){document.getElementById('addModal').classList.add('open');}
+function closeModal(){document.getElementById('addModal').classList.remove('open');}
+function saveQuestion(){
+    const q=document.getElementById('newQ').value.trim(),h1=document.getElementById('newH1').value.trim(),h2=document.getElementById('newH2').value.trim(),a=parseFloat(document.getElementById('newAns').value);
+    if(!q||!h1||!h2||isNaN(a)){alert("Заполните все поля корректно!");return;}
+    questions.push({q,h1,h2,a});
+    try{localStorage.setItem(STORAGE_KEY_Q,JSON.stringify(questions));}catch(e){}
+    document.getElementById('newQ').value='';document.getElementById('newH1').value='';document.getElementById('newH2').value='';document.getElementById('newAns').value='';
+    closeModal();screenMode='game';currentIndex=questions.length-1;updateScreenVisibility(players);renderQuestionHost();
+}
+
+function initPlayerMode(){
+    document.getElementById('roleBadge').textContent='Экран игроков';
+    document.getElementById('hostTopControls').classList.add('hidden');
+    document.getElementById('hostStageButtons').classList.add('hidden');
+    document.getElementById('hostPlayersPanel').classList.add('hidden');
+    document.getElementById('playerScoreboardPanel').classList.remove('hidden');
+    document.getElementById('gameContainer').classList.add('player-mode');
+    if(roomFromUrl)connectToHost(roomFromUrl);
+    else{setStatus('wait','Введите код комнаты ведущего');document.getElementById('gameContainer').classList.add('hidden');document.getElementById('joinBox').classList.remove('hidden');}
+}
+
+function connectManualRoom(){
+    const code=document.getElementById('manualRoomInput').value.trim().toUpperCase();if(!code)return;
+    document.getElementById('joinBox').classList.add('hidden');document.getElementById('gameContainer').classList.remove('hidden');
+    connectToHost(code);
+}
+
+async function connectToHost(code){
+    const topic=getTopicName(code);setStatus('wait',`Подключение к комнате ${code}...`);
+    try{
+        const r=await fetch(`${RELAY_BASE}/${topic}/json?poll=1&since=10m`);
+        if(r.ok){const lines=(await r.text()).trim().split('\n');for(let i=lines.length-1;i>=0;i--){if(!lines[i])continue;try{const m=JSON.parse(lines[i]);if(m.message){const inner=JSON.parse(m.message);if(inner.type==='SYNC_STATE'){applySyncedState(inner);break;}}}catch(e){}}}
+    }catch(e){}
+    fetch(`${RELAY_BASE}/${topic}`,{method:'POST',body:JSON.stringify({type:'REQUEST_STATE'})}).catch(()=>{});
+    listenStreamPlayer(code,topic);
+}
+
+async function listenStreamPlayer(code,topic){
+    try{
+        const res=await fetch(`${RELAY_BASE}/${topic}/json`);if(!res.ok)throw new Error('HTTP '+res.status);
+        setStatus('online',`Подключено к игре (Комната ${code})`);
+        const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
+        while(true){
+            const{value,done}=await reader.read();if(done)break;
+            buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+            for(const line of lines){if(!line.trim())continue;try{const m=JSON.parse(line);if(m.message){const inner=JSON.parse(m.message);if(inner.type==='SYNC_STATE')applySyncedState(inner);}}catch(e){}}
+        }
+    }catch(e){setStatus('err','Переподключение...');setTimeout(()=>listenStreamPlayer(code,topic),3000);}
+}
+
+function applySyncedState(st){
+    screenMode=st.screenMode||'game';
+    updateScreenVisibility(st.players);
+    if(st.roundBadge)document.getElementById('roundBadge').textContent=st.roundBadge;
+    document.getElementById('qCounter').textContent=`Вопрос ${st.qIndex} из ${st.qTotal}`;
+    document.getElementById('questionText').textContent=st.question;
+    if(st.roundEvaluated)document.getElementById('stageLabel').textContent='Раунд завершён';
+    else if(st.stagePoints===4)document.getElementById('stageLabel').textContent='Без подсказок: 4 балла';
+    else if(st.stagePoints===2)document.getElementById('stageLabel').textContent='После 1-й подсказки: 2 балла';
+    else document.getElementById('stageLabel').textContent='После 2-й подсказки: 1 балл';
+    const h1=document.getElementById('hint1Box');if(st.hint1){document.getElementById('hint1Text').textContent=st.hint1;h1.classList.add('visible');}else h1.classList.remove('visible');
+    const h2=document.getElementById('hint2Box');if(st.hint2){document.getElementById('hint2Text').textContent=st.hint2;h2.classList.add('visible');}else h2.classList.remove('visible');
+    const ab=document.getElementById('answerBox');if(st.answer!==null&&st.answer!==undefined){document.getElementById('answerNumber').textContent=st.answer;ab.classList.add('visible');}else ab.classList.remove('visible');
+
+    const sb=document.getElementById('playerScoreboardList');sb.innerHTML='';
+    const idxList=st.players.map((p,i)=>({...p,delta:st.roundEvaluated?st.lastDeltas[i]:null})).sort((a,b)=>b.score-a.score);
+    idxList.forEach((p,r)=>{
+        const row=document.createElement('div');row.className='scoreboard-row'+(r===0&&p.score>0?' top1':'');
+        let d='';if(p.delta!==null&&p.delta!==undefined)d=p.delta>0?`<span class="sb-delta plus">+${p.delta}</span>`:`<span class="sb-delta zero">0</span>`;
+        row.innerHTML=`<div class="sb-left"><span class="sb-rank">${r+1}</span><span>${p.name}</span></div><div><span class="sb-score">${p.score} б.</span>${d}</div>`;
+        sb.appendChild(row);
+    });
+}
+
+function updateScreenVisibility(plist){
+    const ht=document.getElementById('halftimeScreen'),ws=document.getElementById('winnersScreen'),gc=document.getElementById('gameContainer');
+    ht.classList.remove('visible');ws.classList.remove('visible');gc.classList.add('hidden');
+    const sorted=[...plist].sort((a,b)=>b.score-a.score);
+
+    if(screenMode==='halftime'){
+        ht.classList.add('visible');
+        const list=document.getElementById('halftimeList');list.innerHTML='';
+        sorted.forEach((p,i)=>{
+            const row=document.createElement('div');row.className='scoreboard-row'+(i===0&&p.score>0?' top1':'');
+            row.innerHTML=`<div class="sb-left"><span class="sb-rank">${i+1}</span><span>${p.name}</span></div><span class="sb-score">${p.score} б.</span>`;
+            list.appendChild(row);
+        });
+        return;
+    }
+
+    if(screenMode==='final'){
+        ws.classList.add('visible');
+        const pod=document.getElementById('podiumContainer'),oth=document.getElementById('otherPlacesContainer');
+        pod.innerHTML='';oth.innerHTML='';
+        const medals=['🥇','🥈','🥉'];
+        sorted.slice(0,3).forEach((p,i)=>{
+            const c=document.createElement('div');c.className=`podium-place place-${i+1}`;
+            c.innerHTML=`<div class="medal">${medals[i]}</div><div style="font-size:12px;color:var(--muted);text-transform:uppercase;">${i+1} место</div><div class="podium-name">${p.name}</div><div class="podium-score">${p.score} б.</div>`;
+            pod.appendChild(c);
+        });
+        sorted.slice(3).forEach((p,i)=>{
+            const r=document.createElement('div');r.className='scoreboard-row';
+            r.innerHTML=`<div class="sb-left"><span class="sb-rank">${i+4}</span><span>${p.name}</span></div><span class="sb-score">${p.score} б.</span>`;
+            oth.appendChild(r);
+        });
+        return;
+    }
+
+    gc.classList.remove('hidden');
+}
+
+if(isHost)initHostMode();else initPlayerMode();
+</script>
+</body>
+</html>
